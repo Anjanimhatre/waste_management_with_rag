@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- Reports Grid -->
+    <div class="reports-grid">
+        {% for report in reports %}
+        <div class="report-card">
+            <div class="card-header">
+                <span>{{ report.city.name }}</span>
+                <span class="location">{{ report.location }}</span>
+            </div>
+
+            <div class="card-body">
+                <div class="meta">
+                    <strong>{{ report.name }}</strong>
+                    <span>{{ report.created_at|date:"d M Y, H:i" }}</span>
+                </div>
+
+                <p class="muted">{{ report.email }} · {{ report.phone }}</p>
+
+                <div class="image-block">
+                    <label>Before</label>
+                    <img src="{{ report.garbage_image.url }}" alt="Garbage image">
+                </div>
+
+                {% if report.cleaned_image %}
+                <div class="image-block">
+                    <label>After</label>
+                    <img src="{{ report.cleaned_image.url }}" alt="Cleaned image">
+                    <span class="badge cleaned">✔ Cleaned</span>
+                </div>
+                {% else %}
+                <span class="badge pending">✖ Not Cleaned</span>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <p class="muted center">No reports found.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Floating Upload Button -->
+    <button id="openUploadModal" class="fab" title="Upload Garbage">+</button>
+
+    <!-- ChatGPT Style Search Bar -->
+<div class="search-bar">
+    <form method="GET" class="search-box">
+        <input
+            type="text"
+            name="city_search"
+            placeholder="Search reports by city..."
+            value="{{ request.GET.city_search }}"
+            autocomplete="off"
+        >
+        <button type="submit">
+            Search
+        </button>
+    </form>
+</div>
+
+
+<!-- Upload Modal -->
+<div id="uploadModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3>Upload Garbage Report</h3>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <input type="text" name="name" placeholder="Your Name" required>
+            <input type="email" name="email" placeholder="Email Address" required>
+            <input type="text" name="phone" placeholder="Phone Number" required>
+
+            <select name="city" required>
+                <option value="">Select City</option>
+                {% for city in cities %}
+                    <option value="{{ city.id }}">{{ city.name }}</option>
+                {% endfor %}
+            </select>
+
+            <input type="text" name="location" placeholder="Area / Location" required>
+            <input type="file" name="garbage_image" required>
+
+            <button type="submit">Submit Report</button>
+        </form>
+    </div>
+</div>
+
+<style>
+.dashboard-container {
+    max-width: 1280px;
+    margin: 40px auto;
+    padding-bottom: 160px;
+}
+
+/* GRID */
+.reports-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 24px;
+}
+
+/* CARD */
+.report-card {
+    background: var(--bg-panel);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.report-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 36px rgba(0,0,0,.45);
+}
+
+.card-header {
+    background: linear-gradient(135deg, #2563eb, #1e3a8a);
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+}
+
+.location {
+    font-size: 13px;
+    opacity: .9;
+}
+
+.card-body {
+    padding: 18px;
+}
+
+.meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+}
+
+.muted {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.center {
+    text-align: center;
+}
+
+/* IMAGES */
+.image-block {
+    margin-top: 14px;
+}
+
+.image-block label {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.image-block img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-top: 6px;
+}
+
+/* STATUS */
+.badge {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.cleaned {
+    
+    background: #052e16;
+    color: #86efac;
+}
+
+.pending {
+    background: #450a0a;
+    color: #fca5a5;
+}
+
+/* FLOATING BUTTON */
+.fab {
+    position: fixed;
+    bottom: 110px;
+    right: 36px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle at top left,
+        #38bdf8,
+        #2563eb
+    );
+
+    color: #fff;
+    font-size: 34px;
+    font-weight: 300;
+
+    border: 1px solid rgba(56, 189, 248, 0.6);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    z-index: 130;
+
+    box-shadow:
+        0 0 18px rgba(56, 189, 248, 0.55),
+        0 0 40px rgba(37, 99, 235, 0.45);
+
+    transition: all 0.25s ease;
+}
+
+.fab:hover {
+    transform: translateY(-3px) rotate(90deg);
+    box-shadow:
+        0 0 28px rgba(56, 189, 248, 0.75),
+        0 0 55px rgba(37, 99, 235, 0.65);
+}
+
+.fab:active {
+    transform: scale(0.92);
+}
+/* SEARCH BAR */
+
+.search-bar {
+    position: fixed;
+    bottom: 28px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    z-index: 120;
+}
+
+.search-box {
+    width: 100%;
+    max-width: 120vh;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    background: rgba(2, 6, 23, 0.85);
+    backdrop-filter: blur(14px);
+
+    padding: 14px 18px;
+    border-radius: 999px;
+
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    box-shadow:
+        0 0 0 1px rgba(56, 189, 248, 0.15),
+        0 0 28px rgba(56, 189, 248, 0.25);
+    
+    transition: all 0.3s ease;
+}
+
+.search-box:focus-within {
+    border-color: #066cc1;
+    box-shadow:
+        0 0 0 2px rgba(56, 189, 248, 0.35),
+        0 0 40px rgba(56, 189, 248, 0.45);
+}
+
+.search-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: var(--text-main);
+    font-size: 16px;
+    padding: 8px 6px;
+}
+
+.search-box input::placeholder {
+    color: #94a3b8;
+    font-size: 15px;
+}
+
+/* SEARCH BUTTON */
+.search-box button {
+        background: linear-gradient(135deg,);
+    background: linear-gradient(
+        135deg,
+        #0fa1df,#104ed4
+    );
+    border: none;
+    color: #fff;
+
+    padding: 10px 28px;
+    border-radius: 999px;
+
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+
+    cursor: pointer;
+    box-shadow:
+        0 0 16px rgba(56, 189, 248, 0.45);
+
+    transition: all 0.25s ease;
+}
+
+.search-box button:hover {
+    transform: translateY(-1px);
+    box-shadow:
+        0 0 24px rgba(56, 189, 248, 0.65),
+        0 0 40px rgba(37, 99, 235, 0.45);
+}
+
+.search-box button:active {
+    transform: scale(0.96);
+}
+
+/* MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 200;
+}
+
+.modal-content {
+    background: var(--bg-panel);
+    max-width: 500px;
+    margin: 80px auto;
+    padding: 28px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    position: relative;
+}
+
+.modal-content h3 {
+    margin-top: 0;
+    margin-bottom: 14px;
+}
+
+.modal-content form {
+    display: grid;
+    gap: 14px;
+}
+
+.modal-content input,
+.modal-content select {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #020617;
+    color: var(--text-main);
+}
+
+.modal-content button {
+    padding: 12px;
+    background: var(--primary);
+    border: none;
+    color: #fff;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.close {
+    position: absolute;
+    top: 14px;
+    right: 20px;
+    font-size: 24px;
+    cursor: pointer;
+}
+</style>
+
+<script>
+const modal = document.getElementById("uploadModal");
+document.getElementById("openUploadModal").onclick = () => modal.style.display = "block";
+document.querySelector(".close").onclick = () => modal.style.display = "none";
+window.onclick = e => { if (e.target === modal) modal.style.display = "none"; };
+</script>
+
+{% endblock %}

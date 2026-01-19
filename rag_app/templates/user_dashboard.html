@@ -1,0 +1,16 @@
+<h2>My Garbage Reports ({{ request.user.city }})</h2>
+
+{% for r in reports %}
+<hr>
+<p><b>Location:</b> {{ r.location }}</p>
+<p><b>Status:</b> {{ r.status }}</p>
+
+<img src="{{ r.garbage_image.url }}" width="250">
+
+{% if r.status == "cleaned" %}
+    <p><b>Cleaned Image:</b></p>
+    <img src="{{ r.cleaned_image.url }}" width="250">
+    <p><b>Admin Remark:</b> {{ r.admin_remark }}</p>
+{% endif %}
+
+{% endfor %}

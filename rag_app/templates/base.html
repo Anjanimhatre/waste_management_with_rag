@@ -1,0 +1,489 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Waste Management | RAG AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-panel: #111827;
+            --border: #1f2937;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --primary: #3b82f6;
+            --accent: #22c55e;
+            --hover: #1e293b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg-main);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            scroll-behavior: smooth;
+        }
+
+        a { text-decoration: none; }
+
+        /* NAVBAR */
+        .navbar {
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo { font-size: 22px; font-weight: 700; color: var(--primary); letter-spacing: 1px; }
+        .nav-links a {
+            margin-left: 24px;
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .nav-links a:hover {
+            color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* HERO */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 40px;
+            padding: 100px 40px;
+            align-items: center;
+        }
+        .hero h1 {
+            font-size: 42px;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            background: linear-gradient(90deg,#38bdf8,#3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 16px;
+            color: var(--text-muted);
+            max-width: 500px;
+            line-height: 1.7;
+        }
+        .hero-buttons { margin-top: 32px; }
+        .hero-buttons a {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-right: 16px;
+            transition: all 0.25s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg,#38bdf8,#2563eb);
+            color: #fff;
+            box-shadow: 0 0 14px rgba(56,189,248,0.35), 0 0 32px rgba(37,99,235,0.25);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 28px rgba(56,189,248,0.65),0 0 48px rgba(37,99,235,0.45);
+        }
+        .btn-secondary {
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            background: transparent;
+        }
+        .btn-secondary:hover {
+            background: rgba(34,197,94,0.1);
+        }
+
+        /* HERO IMAGE */
+        .hero img {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            transition: transform 0.5s ease;
+        }
+        .hero img:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+
+        /* SECTIONS */
+        .section {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 40px;
+            padding: 100px 40px;
+            opacity: 0;
+            transform: translateY(60px);
+            transition: all 1s ease;
+        }
+        .section.visible { opacity: 1; transform: translateY(0); }
+
+        .section:nth-child(even) { flex-direction: row-reverse; }
+
+        .section-text {
+            flex: 1 1 500px;
+        }
+        .section-text h2 {
+            font-size: 32px;
+            margin-bottom: 16px;
+            background: linear-gradient(90deg,#38bdf8,#3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .section-text p {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        .section-image {
+            flex: 1 1 400px;
+            position: relative;
+        }
+        .section-image img {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transition: transform 0.5s ease, box-shadow 0.5s ease;
+        }
+        .section-image img:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.7);
+        }
+
+        /* FEATURES CARDS */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+            gap: 28px;
+            padding: 80px 40px;
+        }
+        .feature-card {
+            background: var(--bg-panel);
+            border-radius: 18px;
+            padding: 28px;
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+        }
+        .feature-card img {
+            width: 60px;
+            margin-bottom: 16px;
+        }
+        .feature-card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 14px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            background: var(--bg-panel);
+        }
+
+        @media (max-width:900px) {
+            .hero, .section { grid-template-columns: 1fr; text-align: center; }
+            .section:nth-child(even) { flex-direction: column; }
+        }
+      /* ZIGZAG TIMELINE */
+.zigzag-timeline {
+    position: relative;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.zigzag-step {
+    position: relative;
+    width: 50%;
+    padding: 40px 20px;
+    opacity: 0;
+    transform: translateY(50px);
+    transition: all 1s ease;
+}
+
+.zigzag-step.left {
+    left: 0;
+    text-align: left;
+}
+
+.zigzag-step.right {
+    left: 50%;
+    text-align: left; /* keep text left-aligned for readability */
+}
+
+.zigzag-step::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#38bdf8,#2563eb);
+    box-shadow: 0 0 15px rgba(56,189,248,0.5);
+}
+
+.zigzag-step.left::before { right: -10px; }
+.zigzag-step.right::before { left: -10px; }
+
+.step-content {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+    transition: all 0.4s ease;
+}
+
+.step-content img {
+    width: 100%;
+    margin-top: 16px;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    transition: transform 0.5s ease, box-shadow 0.5s ease;
+}
+
+.step-content img:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+}
+
+.step-content h3 {
+    font-size: 22px;
+    margin-bottom: 10px;
+    color: #38bdf8;
+}
+
+.step-content p {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.7;
+}
+
+/* LINE CONNECTING ZIGZAG */
+.zigzag-timeline::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 100%;
+    background: repeating-linear-gradient(to bottom,#38bdf8,#2563eb 10px,#0b0f19 10px,#0b0f19 20px);
+}
+
+/* VISIBLE ANIMATION */
+.zigzag-step.visible { opacity: 1; transform: translateY(0); }
+
+@media(max-width:900px) {
+    .zigzag-step, .zigzag-step.left, .zigzag-step.right {
+        width: 100%;
+        left: 0 !important;
+        text-align: center;
+    }
+    .zigzag-step::before { left: 50%; transform: translateX(-50%); }
+}
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">♻ Smart Waste AI</div>
+    <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="{% url 'rag_app:image_qa' %}">Detect Waste</a>
+        <a href="{% url 'rag_app:index' %}">Ask PDF</a>
+        <a href="{% url 'rag_app:upload_garbage' %}">Upload Garbage</a>
+    </div>
+</div>
+{% if messages %}
+  <div class="messages-container">
+    {% for message in messages %}
+      <div class="message {{ message.tags }}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="container">
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+    <div>
+        <h1>AI-Powered Waste Management</h1>
+        <p>
+            Detect, report, and clean garbage using AI-powered RAG document analysis
+            and image recognition. Improve city cleanliness efficiently.
+        </p>
+        <div class="hero-buttons">
+            <a href="{% url 'rag_app:image_qa' %}" class="btn-primary">Detect Waste</a>
+            <a href="#about" class="btn-secondary">Learn More</a>
+        </div>
+    </div>
+    <div>
+        <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952" alt="Waste Management">
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="section">
+    <div class="section-text">
+        <h2>About the Platform</h2>
+        <p>
+            Upload waste management PDFs, ask questions, and track garbage
+            cleanup in real-time. Administrators and citizens collaborate
+            seamlessly using AI-driven insights.
+        </p>
+    </div>
+    <div class="section-image">
+        <img src="{% static 'myapp/images/waste1.jpg' %}" alt="About Platform">
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+<!-- HOW IT WORKS ZIGZAG TIMELINE -->
+<section id="how-it-works" class="section" style="padding:100px 40px; position:relative;">
+    <h2 style="text-align:center; margin-bottom:60px; font-size:36px; background:linear-gradient(90deg,#38bdf8,#3b82f6); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+        How It Works
+    </h2>
+
+    <div class="zigzag-timeline">
+
+        <!-- Step 1: Upload PDF -->
+        <div class="zigzag-step left">
+            <div class="step-content">
+                <h3>Upload Waste PDFs</h3>
+                <p>Admins upload waste-related documents which citizens and AI can query.</p>
+                <img src="{% static 'upload image.jpg' %}" alt="Upload PDF">
+            </div>
+        </div>
+
+        <!-- Step 2: Ask AI About Waste -->
+        <div class="zigzag-step right">
+            <div class="step-content">
+                <h3>Ask AI About Waste</h3>
+                <p>Users upload images of garbage and ask AI for cleanup or reuse ideas.</p>
+                <img src="{% static 'a1.jpg' %}" alt="Ask AI">
+            </div>
+        </div>
+
+        <!-- Step 3: Citizen Uploads Location -->
+        <div class="zigzag-step left">
+            <div class="step-content">
+                <h3>Report Dirty Locations</h3>
+                <p>Citizens report areas with garbage images, helping the system locate problem spots.</p>
+                <img src="{% static 'a4.avif' %}" alt="Report Location">
+            </div>
+        </div>
+
+        <!-- Step 4: Admin Assigns Cleaning -->
+        <div class="zigzag-step right">
+            <div class="step-content">
+                <h3>Assign Cleanup Teams</h3>
+                <p>Admin assigns cleaning teams to reported areas for action.</p>
+                <img src="{% static 'a9.avif' %}" alt="Admin Assign">
+            </div>
+        </div>
+
+        <!-- Step 5: Track Progress -->
+        <div class="zigzag-step left">
+            <div class="step-content">
+                <h3>Track Real-Time Progress</h3>
+                <p>Dashboards show cleaned and pending areas for transparency and efficiency.</p>
+                <img src="{% static 'a1.png' %}" alt="Dashboard">
+            </div>
+        </div>
+
+    </div>
+</section>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="features">
+    <div class="feature-card">
+        <img src="https://img.icons8.com/ios-filled/100/38bdf8/document.png" alt="PDF Upload">
+        <h3>Document Intelligence</h3>
+        <p>Upload PDFs to ask intelligent questions using RAG AI.</p>
+    </div>
+    <div class="feature-card">
+<img src="https://img.icons8.com/ios-filled/100/38bdf8/trash.png" alt="Garbage Detection">
+        <h3>Garbage Detection</h3>
+        <p>AI detects garbage from uploaded images efficiently.</p>
+    </div>
+    <div class="feature-card">
+        <img src="https://img.icons8.com/ios-filled/100/38bdf8/feedback.png" alt="Feedback">
+        <h3>User Feedback</h3>
+        <p>Improve AI accuracy by allowing citizens to provide feedback.</p>
+    </div>
+    <div class="feature-card">
+        <img src="https://img.icons8.com/ios-filled/100/38bdf8/dashboard.png" alt="Dashboard">
+        <h3>City Dashboards</h3>
+        <p>Track cleaned vs pending areas in real-time for efficient planning.</p>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<div class="footer">
+    © 2026 Smart Waste AI · Built with Django, RAG & Vision AI
+</div>
+
+{% endblock %}
+</div>
+
+<script>
+    // Scroll animation
+    const sections = document.querySelectorAll('.section');
+    function revealSections() {
+        const triggerBottom = window.innerHeight / 1.1;
+        sections.forEach(section => {
+            const top = section.getBoundingClientRect().top;
+            if (top < triggerBottom) section.classList.add('visible');
+        });
+    }
+    window.addEventListener('scroll', revealSections);
+    window.addEventListener('load', revealSections);
+    
+    {
+        const zigzagSteps = document.querySelectorAll('.zigzag-step');
+function revealZigzag() {
+    const trigger = window.innerHeight / 1.2;
+    zigzagSteps.forEach(step => {
+        const top = step.getBoundingClientRect().top;
+        if(top < trigger) step.classList.add('visible');
+    });
+}
+window.addEventListener('scroll', revealZigzag);
+window.addEventListener('load', revealZigzag);
+    }
+</script>
+
+</body>
+</html>
